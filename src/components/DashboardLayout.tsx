@@ -10,17 +10,21 @@ import {
   Moon,
   Sun,
   Cpu,
-  User
+  User,
+  X
 } from 'lucide-react';
 
 export default function DashboardLayout() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [darkMode, setDarkMode] = useState(() => {
     if (typeof window !== 'undefined') {
-      return localStorage.getItem('theme') === 'dark' || 
-        (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches);
+      const savedTheme = localStorage.getItem('theme');
+      if (savedTheme) {
+        return savedTheme === 'dark';
+      }
+      return true; // Default to dark mode
     }
-    return false;
+    return true;
   });
   const { currentUser } = useAuth();
   const navigate = useNavigate();
@@ -45,57 +49,62 @@ export default function DashboardLayout() {
   };
 
   return (
-    <div className="h-screen flex overflow-hidden bg-gray-100 dark:bg-gray-900 transition-colors">
+    <div className="h-screen flex overflow-hidden bg-slate-100 dark:bg-slate-900 transition-colors">
       {/* Mobile sidebar backdrop */}
       {sidebarOpen && (
         <div 
-          className="fixed inset-0 z-20 bg-black/50 lg:hidden"
+          className="fixed inset-0 z-20 bg-slate-900/80 backdrop-blur-sm lg:hidden"
           onClick={() => setSidebarOpen(false)}
         />
       )}
 
       {/* Sidebar */}
       <div 
-        className={`fixed inset-y-0 left-0 z-30 w-64 bg-white dark:bg-gray-800 shadow-lg transform transition-transform duration-300 ease-in-out lg:translate-x-0 lg:static lg:inset-0 ${
+        className={`fixed inset-y-0 left-0 z-30 w-64 bg-white dark:bg-slate-950 shadow-xl border-r border-slate-200 dark:border-slate-800 transform transition-transform duration-300 ease-in-out lg:translate-x-0 lg:static lg:inset-0 ${
           sidebarOpen ? 'translate-x-0' : '-translate-x-full'
         }`}
       >
-        <div className="flex items-center justify-center h-20 border-b border-gray-200 dark:border-gray-700">
+        <div className="flex items-center justify-between px-6 h-20 border-b border-slate-200 dark:border-slate-800">
           <div className="flex items-center space-x-3">
             <div className="p-2 bg-blue-100 dark:bg-blue-900/40 rounded-lg">
               <Cpu className="h-6 w-6 text-blue-600 dark:text-blue-400" />
             </div>
-            <span className="text-xl font-bold bg-gradient-to-r from-blue-600 to-indigo-600 dark:from-blue-400 dark:to-indigo-400 bg-clip-text text-transparent">
+            <span className="text-xl font-bold bg-gradient-to-r from-blue-600 to-indigo-600 dark:from-blue-400 dark:to-indigo-400 bg-clip-text text-transparent truncate">
               IoT Azka
             </span>
           </div>
+          <button 
+            onClick={() => setSidebarOpen(false)}
+            className="lg:hidden text-slate-400 hover:text-slate-500"
+          >
+            <X className="h-6 w-6" />
+          </button>
         </div>
         
         <nav className="mt-6 px-4 space-y-2">
-          <a href="#" className="flex items-center px-4 py-3 bg-blue-50 dark:bg-blue-900/20 text-blue-700 dark:text-blue-400 rounded-lg font-medium">
+          <a href="#" className="flex items-center px-4 py-3 bg-blue-50 dark:bg-slate-900 text-blue-700 dark:text-blue-400 rounded-lg font-medium border border-blue-100 dark:border-slate-800 shadow-sm">
             <LayoutDashboard className="h-5 w-5 mr-3" />
             Dashboard
           </a>
-          {/* Add more nav items here if needed */}
         </nav>
 
-        <div className="absolute bottom-0 w-full p-4 border-t border-gray-200 dark:border-gray-700">
-          <div className="flex items-center px-4 py-3 mb-2 rounded-lg bg-gray-50 dark:bg-gray-700/50">
-            <div className="h-8 w-8 rounded-full bg-blue-100 dark:bg-blue-900 flex items-center justify-center text-blue-600 dark:text-blue-300 font-bold mr-3">
+        <div className="absolute bottom-0 w-full p-4 border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950">
+          <div className="flex items-center px-4 py-3 mb-2 rounded-lg bg-slate-50 dark:bg-slate-900 border border-slate-100 dark:border-slate-800 shadow-sm">
+            <div className="h-8 w-8 rounded-full bg-blue-100 dark:bg-blue-900 flex items-center justify-center text-blue-600 dark:text-blue-300 font-bold mr-3 flex-shrink-0">
               {currentUser?.displayName?.charAt(0) || currentUser?.email?.charAt(0) || 'U'}
             </div>
             <div className="flex-1 min-w-0">
-              <p className="text-sm font-medium text-gray-900 dark:text-white truncate">
+              <p className="text-sm font-medium text-slate-900 dark:text-slate-50 truncate">
                 {currentUser?.displayName || 'Admin'}
               </p>
-              <p className="text-xs text-gray-500 dark:text-gray-400 truncate">
+              <p className="text-xs text-slate-500 dark:text-slate-400 truncate">
                 {currentUser?.email}
               </p>
             </div>
           </div>
           <button 
             onClick={handleLogout}
-            className="flex items-center w-full px-4 py-3 text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg transition-colors font-medium"
+            className="flex items-center w-full px-4 py-3 text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-slate-900 rounded-lg transition-colors font-medium"
           >
             <LogOut className="h-5 w-5 mr-3" />
             Logout
@@ -106,22 +115,23 @@ export default function DashboardLayout() {
       {/* Main content */}
       <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
         {/* Topbar */}
-        <header className="bg-white dark:bg-gray-800 shadow-sm z-10 h-20 flex items-center justify-between px-4 sm:px-6 lg:px-8 border-b border-gray-200 dark:border-gray-700 transition-colors">
+        <header className="bg-white dark:bg-slate-900 shadow-sm z-10 h-20 flex items-center justify-between px-4 sm:px-6 lg:px-8 border-b border-slate-200 dark:border-slate-800 transition-colors">
           <div className="flex items-center">
             <button 
               onClick={() => setSidebarOpen(true)}
-              className="lg:hidden p-2 rounded-md text-gray-400 hover:text-gray-500 hover:bg-gray-100 dark:hover:bg-gray-700 focus:outline-none"
+              className="lg:hidden p-2 rounded-md text-slate-400 hover:text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-slate-500"
             >
               <Menu className="h-6 w-6" />
             </button>
-            <h1 className="ml-4 lg:ml-0 text-xl md:text-2xl font-bold text-gray-900 dark:text-white">Overview</h1>
+            <h1 className="ml-4 lg:ml-0 text-xl md:text-2xl font-bold text-slate-900 dark:text-slate-50">Overview</h1>
           </div>
           
           <div className="flex items-center space-x-4">
             <button 
               onClick={() => setDarkMode(!darkMode)}
-              className="p-2 rounded-full text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 focus:outline-none transition-colors"
+              className="p-2.5 bg-slate-100 dark:bg-slate-800 rounded-full border border-slate-200 dark:border-slate-700 text-slate-500 dark:text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 focus:outline-none transition-colors"
               aria-label="Toggle dark mode"
+              title={darkMode ? "Switch to Light Mode" : "Switch to Dark Mode"}
             >
               {darkMode ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
             </button>
@@ -129,7 +139,7 @@ export default function DashboardLayout() {
         </header>
 
         {/* Dashboard content */}
-        <main className="flex-1 relative z-0 overflow-y-auto focus:outline-none bg-gray-50 dark:bg-gray-900 transition-colors p-4 sm:p-6 lg:p-8">
+        <main className="flex-1 relative z-0 overflow-y-auto focus:outline-none bg-slate-100 dark:bg-slate-900 transition-colors p-4 sm:p-6 lg:p-8">
           <Outlet />
         </main>
       </div>
